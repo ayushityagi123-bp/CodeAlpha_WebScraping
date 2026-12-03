@@ -5,104 +5,68 @@ from bs4 import BeautifulSoup
 from pathlib import Path
 from urllib.parse import urljoin
 
-# Step 1: Website URL
-url = "https://books.toscrape.com/"
+book_data = []
 
-try:
-    print("Connecting to website...")
+# Scrape 5 pages
+for page in range(1, 6):
 
-    # Step 2: Send request
-    response = requests.get(url, timeout=15)
-    response.raise_for_status()
+    url = f"https://books.toscrape.com/catalogue/page-{page}.html"
 
-    print("Website connected successfully!")
+    print(f"Scraping Page {page}...")
 
-    # Step 3: Parse HTML
-    soup = BeautifulSoup(response.text, "html.parser")
+    try:
+        response = requests.get(url, timeout=15)
+        response.raise_for_status()
 
-    # Step 4: Find all books
-    books = soup.find_all("article", class_="product_pod")
+        soup = BeautifulSoup(response.text, "html.parser")
 
-    book_data = []
+        books = soup.find_all("article", class_="product_pod")
 
-    # Step 5: Extract book details
-    for book in books:
+        for book in books:
 
-        title = book.find("h3").find("a").get("title")
+            title = book.find("h3").find("a").get("title")
 
-        price = book.find(
-            "p", class_="price_color"
-        ).text
+            price = book.find("p", class_="price_color").text
 
-        rating = book.find(
-            "p", class_="star-rating"
-        ).get("class")[1]
+            rating = book.find("p", class_="star-rating").get("class")[1]
 
-        availability = book.find(
-            "p", class_="instock availability"
-        ).text.strip()
+            availability = book.find(
+                "p", class_="instock availability"
+            ).text.strip()
 
-        relative_url = book.find(
-            "h3"
-        ).find("a").get("href")
+            relative_url = book.find("h3").find("a").get("href")
 
-        product_url = urljoin(url, relative_url)
+            product_url = urljoin(url, relative_url)
 
-        book_data.append({
-            "Title": title,
-            "Price": price,
-            "Rating": rating,
-            "Availability": availability,
-            "Product URL": product_url
-        })
+            book_data.append({
+                "Title": title,
+                "Price": price,
+                "Rating": rating,
+                "Availability": availability,
+                "Product URL": product_url
+            })
 
-    print("Total books scraped:", len(book_data))
+    except requests.exceptions.RequestException as e:
+        print(f"Error on Page {page}: {e}")
 
-    # Step 6: Convert data into DataFrame
-    df = pd.DataFrame(book_data)
+# Convert into DataFrame
+df = pd.DataFrame(book_data)
 
-    # Step 7: Clean price column
-    df["Price"] = (
-        df["Price"]
-        .str.replace("Â", "", regex=False)
-        .str.replace("£", "", regex=False)
-        .str.strip()
-        .astype(float)
-    )
+# Clean Price
+df["Price"] = (
+    df["Price"]
+    .str.replace("Â", "", regex=False)
+    .str.replace("£", "", regex=False)
+    .str.strip()
+    .astype(float)
+)
 
-    # Step 8: Check dataset
-    print("\nFirst 5 Books:")
-    print(df.head())
+# Save CSV
+Path("output").mkdir(exist_ok=True)
 
-    print("\nDataset Shape:")
-    print(df.shape)
+df.to_csv("output/books.csv", index=False, encoding="utf-8")
 
-    print("\nColumn Names:")
-    print(df.columns)
-
-    print("\nDataset Information:")
-    df.info()
-
-    print("\nMissing Values:")
-    print(df.isnull().sum())
-
-    print("\nCleaned Prices:")
-    print(df["Price"].head())
-
-    # Step 9: Save cleaned CSV
-    Path("output").mkdir(exist_ok=True)
-
-    df.to_csv(
-        "output/books.csv",
-        index=False,
-        encoding="utf-8"
-    )
-
-    print("\nCSV file saved successfully!")
-    print("File location: output/books.csv")
-
-except requests.exceptions.RequestException as e:
-    print("Website connection error:", e)
-
-except Exception as e:
-    print("An error occurred:", e)
+print("\nTotal Books Scraped:", len(df))
+print("Dataset Shape:", df.shape)
+print("CSV Saved Successfully!")
+print(df.head())
