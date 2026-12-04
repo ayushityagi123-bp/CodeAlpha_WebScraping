@@ -54,3 +54,18 @@ plt.savefig("output/price_vs_rating.png")
 plt.show()
 
 print("All Charts Generated Successfully!")
+print("\n===== BUSINESS INSIGHTS =====")
+
+print("Total Books:", len(df))
+print("Average Price:", round(df["Price"].mean(), 2))
+print("Highest Price:", round(df["Price"].max(), 2))
+print("Lowest Price:", round(df["Price"].min(), 2))
+
+print("\nMost Common Rating:")
+print(df["Rating"].value_counts().idxmax())
+
+print("\nMost Expensive Book:")
+print(df.loc[df["Price"].idxmax(), "Title"])
+
+print("\nCheapest Book:")
+print(df.loc[df["Price"].idxmin(), "Title"])
