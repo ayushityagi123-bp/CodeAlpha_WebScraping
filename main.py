@@ -121,3 +121,48 @@ plt.ylabel("Number of Books")
 plt.tight_layout()
 plt.savefig("output/price_distribution.png")
 plt.show()
+import matplotlib.pyplot as plt
+
+rating_counts = df["Rating"].value_counts()
+
+rating_order = ["One", "Two", "Three", "Four", "Five"]
+rating_counts = rating_counts.reindex(rating_order, fill_value=0)
+
+plt.figure(figsize=(8, 5))
+
+plt.bar(rating_counts.index, rating_counts.values)
+
+plt.title("Book Rating Distribution")
+plt.xlabel("Book Rating")
+plt.ylabel("Number of Books")
+
+plt.tight_layout()
+plt.savefig("output/rating_distribution.png")
+plt.show()
+
+print("Rating Distribution Chart Saved!")
+import matplotlib.pyplot as plt
+
+rating_map = {
+    "One": 1,
+    "Two": 2,
+    "Three": 3,
+    "Four": 4,
+    "Five": 5
+}
+
+df["Rating_Number"] = df["Rating"].map(rating_map)
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(df["Rating_Number"], df["Price"])
+
+plt.title("Book Price vs Rating")
+plt.xlabel("Book Rating")
+plt.ylabel("Price (£)")
+
+plt.tight_layout()
+plt.savefig("output/price_vs_rating.png")
+plt.show()
+
+print("Price vs Rating Chart Saved!")
